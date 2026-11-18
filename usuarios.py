@@ -28,3 +28,11 @@ def alt_user(id: int, alt):
         if affected:
             return True
         return False
+    
+def new_user(user) -> int:
+    with database.get_connection() as conexao:
+        cursor = conexao.cursor()
+        cursor.execute("""INSERT INTO usuarios (nome) VALUES (?)""", (user.nome))
+        conexao.commit()
+        last_id = cursor.lastrowid
+        return last_id

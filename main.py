@@ -34,23 +34,18 @@ def saudar(nome: Optional[str] = None):
 
 @app.post("/usuario", status_code=201)
 def register(user: UsuarioCreate = Body()):
-    with database.get_connection() as conexao:
-        try:
-            cursor = conexao.cursor()
-            cursor.execute("INSERT INTO usuarios (nome) VALUES (?)",
-                           (user.nome,))
-            last_id = cursor.lastrowid
-            conexao.commit()
-            return {
-                "id": last_id,
-                "nome": user.nome
-                }
-        except sql.OperationalError as e:
-            raise HTTPException(
-                status_code=500,
-                detail="Erro no servidor. Tente novamente mais tarde..."
-                )
-
+    try:
+        id_registered = usuarios.new_user(user)
+        return {
+            "id": id_registered,
+            "nome": user.nome
+            }
+    
+    except sql.OperationalError as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Erro ao cadastrar"
+            )
 @app.get("/usuarios")
 def get_user(id: Optional[int] = None):
     try:
