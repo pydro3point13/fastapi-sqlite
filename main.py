@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Body
 from typing import Optional
 from pydantic import BaseModel, Field, field_validator, ConfigDict
+import usuarios
 import sqlite3 as sql
 import database
 import uvicorn
@@ -52,36 +53,19 @@ def register(user: UsuarioCreate = Body()):
 
 @app.get("/usuarios")
 def get_user(id: Optional[int] = None):
-    with database.get_connection() as conexao:
-        try:
-            cursor = conexao.cursor()
-            if id is not None:
-                cursor.execute("SELECT * FROM usuarios WHERE id = ?", (id,))
-                user = cursor.fetchone()
-                if user is not None:
-                    return {
-                        "id": user['id'],
-                        "nome": user['nome']
-                        }
-                raise HTTPException(
-                    status_code=404,
-                    detail="Usuário não encontrado"
-                    )
-            else:
-                cursor.execute("SELECT * FROM usuarios")
-                users = cursor.fetchall()
-                if users:
-                    return users
-                raise HTTPException(
-                    status_code=404,
-                    detail="Sem usuários no database"
-                    )
-        except sql.OperationalError as e:
-            raise HTTPException(
-                status_code=500,
-                detail="Erro interno. Tente novamente mais tarde..."
-        )
-    
+    try:
+        found = usuarios.buscar_usuario(id)
+        if found:
+            return found
+        raise HTTPException(
+            status_code=404,
+            detail="Usuário não encontrado"
+            )
+    except sql.OperationalError as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Internal Server Error"
+            )
 @app.put("/usuarios/{id}")
 def update_user(id: int,
                 user: UsuarioCreate = Body()):
@@ -124,4 +108,7 @@ def remove(id: int):
             )
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", reload=True)
+    uvicorn.run("main:app",
+                reload=True,
+                host="0.0.0.0"
+                )
