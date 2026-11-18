@@ -69,29 +69,23 @@ def get_user(id: Optional[int] = None):
 @app.put("/usuarios/{id}")
 def update_user(id: int,
                 user: UsuarioCreate = Body()):
-    with database.get_connection() as conexao:
+    exists = database.exists(id)
+    if exists:
         try:
-            cursor = conexao.cursor()
-            user_exists = cursor.execute("""SELECT * FROM usuarios
-            WHERE id = ?""", (id,)).fetchone()
-            if user_exists:
-                cursor.execute("""UPDATE usuarios
-                    SET nome = ?
-                    WHERE id = ?""", (user.nome, id))
-                conexao.commit()
-                return {
-                    "id": id,
-                    "nome": user.nome
-                    }
-            raise HTTPException(status_code=404,
-                detail="Este user não existe no banco"
-                )
+            updated = usuarios.alt_user(id, user)
+            return {
+                "id": id,
+                "nome": user.nome
+                }
         except sql.OperationalError as e:
             raise HTTPException(
                 status_code=500,
-                detail="Internal Server Error."
-                )        
-
+                detail="Erro Interno"
+                )
+    raise HTTPException(
+        status_code=404,
+        detail="Impossível alterar um usuário  que sequer existe"
+        )
 @app.delete("/usuarios/{id}")
 def remove(id: int):
     with database.get_connection() as conexao:

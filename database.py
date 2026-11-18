@@ -18,7 +18,15 @@ def criar_tabela():
                                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                                         nome TEXT NOT NULL
                                         )
-                                        """
+                                9        """
                                 )
         conexao.commit()
     
+def exists(id: int):
+    with get_connection() as conexao:
+        cursor = conexao.cursor()
+        cursor.execute("SELECT * FROM usuarios WHERE id = ?", (id,))
+        exists = cursor.fetchone()
+        if exists:
+            return True
+        return False

@@ -13,4 +13,18 @@ def buscar_usuario(id: Optional[int] = None):
             cursor.execute("SELECT * FROM usuarios")
             found = cursor.fetchall()
         return found
+    
 
+def alt_user(id: int, alt):
+    with database.get_connection() as conexao:
+        cursor = conexao.cursor()
+        query = """UPDATE usuarios
+            SET nome = ?
+            WHERE id = ?
+            """
+        cursor.execute(query, (alt.nome, id))
+        affected = cursor.rowcount
+        conexao.commit()
+        if affected:
+            return True
+        return False
