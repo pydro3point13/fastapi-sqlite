@@ -8,7 +8,7 @@ def buscar_usuario(id: Optional[int] = None):
         cursor = conexao.cursor()
         if id is not None:
             cursor.execute(query, (id,))
-            found = cursor.fetchone()
+            found = cursor.fetchall()
         else:
             cursor.execute("SELECT * FROM usuarios")
             found = cursor.fetchall()
@@ -36,3 +36,23 @@ def new_user(user) -> int:
         conexao.commit()
         last_id = cursor.lastrowid
         return last_id
+    
+def delete_user(id: int):
+    with database.get_connection() as conexao:
+        cursor = conexao.cursor()
+        query = "DELETE FROM usuarios WHERE id = ?"
+        cursor.execute(query, (id,))
+        conexao.commit()
+        affected = cursor.rowcount
+        if affected:
+            return affected
+        return 0
+
+def get_name(id: int):
+    with database.get_connection() as conexao:
+        cursor = conexao.cursor()
+        query = "SELECT nome FROM usuarios WHERE id = ?"
+        cursor.execute(query, (id,))
+        nome = cursor.fetchone()
+        return nome
+        

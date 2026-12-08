@@ -83,18 +83,14 @@ def update_user(id: int,
         )
 @app.delete("/usuarios/{id}")
 def remove(id: int):
-    with database.get_connection() as conexao:
-        cursor = conexao.cursor()
-        cursor.execute("""DELETE FROM usuarios
-            WHERE id = ?""", (id,))
-        affected = cursor.rowcount
-        if affected > 0:
-            conexao.commit()
-            return { "message": f"User {id} deletado" }
-        raise HTTPException(
-            status_code=404,
-            detail=f"Usuário com id {id} não encontrado"
-            )
+    nome = usuarios.get_name(id)
+    affected = usuarios.delete_user(id)
+    if affected:
+       return { "message": f"Usuario {nome['nome']} foi deletado" }
+    raise HTTPException(
+        status_code=400,
+        detail="Tentaste deletar um usuário que não existe..."
+        )
 
 if __name__ == "__main__":
     uvicorn.run("main:app",
